@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Yankuik Xiuitl 2027</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes ceremoniales: Cinzel y Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Three.js r128 + OrbitControls + Post-procesado (EffectComposer & UnrealBloomPass) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #030408;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #f3efe6;
+        }
+        #webgl-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+        .font-codex {
+            font-family: 'Cinzel', serif;
+        }
+        /* Estilo Códice Obsidiana y Oro Viejo */
+        .obsidian-hud {
+            background: linear-gradient(145deg, rgba(11, 13, 19, 0.72), rgba(6, 7, 11, 0.85));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(201, 162, 77, 0.32);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 224, 150, 0.12);
+        }
+        .gold-text-gradient {
+            background: linear-gradient(180deg, #fff3c4 0%, #d4af37 52%, #926f22 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 14px rgba(212, 175, 55, 0.38));
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .cam-btn.active {
+            background: rgba(201, 162, 77, 0.25);
+            border-color: rgba(243, 210, 122, 0.8);
+            color: #ffea9f;
+        }
+        @keyframes subtleBreath {
+            0%, 100% { opacity: 0.92; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.018); }
+        }
+        .ceremonial-pulse {
+            animation: subtleBreath 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Contenedor WebGL 3D -->
+    <div id="webgl-container"></div>
+
+    <!-- Barra Superior: Estado Ceremonial + Presets de Cámara -->
+    <header class="fixed top-0 left-0 right-0 z-20 p-3 sm:p-5 flex flex-wrap items-center justify-between gap-2.5 pointer-events-none">
+        <!-- Insignia En Vivo -->
+        <div class="obsidian-hud rounded-full px-4 py-2 flex items-center gap-2.5 pointer-events-auto">
+            <span id="statusPulse" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+            <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 -ml-5"></span>
+            <span id="liveBadgeText" class="text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-amber-100/90">
+                EN VIVO • TEOCALLI DE TEZCATLIPOCA
+            </span>
+        </div>
+
+        <!-- Selector de Vistas de Cámara -->
+        <nav class="obsidian-hud rounded-full p-1 flex items-center gap-1 pointer-events-auto">
+            <button data-cam="teocalli" class="cam-btn active transition-all duration-200 rounded-full px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-amber-100/80 border border-transparent hover:text-white">
+                Vista del Teocalli
+            </button>
+            <button data-cam="mirror" class="cam-btn transition-all duration-200 rounded-full px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-amber-100/80 border border-transparent hover:text-white">
+                Espejo de Obsidiana
+            </button>
+            <button data-cam="cosmos" class="cam-btn transition-all duration-200 rounded-full px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-amber-100/80 border border-transparent hover:text-white">
+                Cielo Nocturno
+            </button>
+        </nav>
+    </header>
+
+    <!-- Anuncio Ceremonial de Medianoche (Yankuik Xiuitl 2027) -->
+    <section id="ceremonyBanner" class="fixed top-16 sm:top-20 left-0 right-0 z-10 flex flex-col items-center text-center px-4 pointer-events-none opacity-0 transition-opacity duration-1000">
+        <div class="flex items-center gap-3 mb-1.5">
+            <span class="h-[1px] w-10 sm:w-20 bg-gradient-to-r from-transparent to-amber-400/80"></span>
+            <span class="text-[10px] sm:text-xs font-semibold tracking-[0.35em] uppercase text-teal-300/90">
+                FUEGO NUEVO • XIUHMOLPILLI
+            </span>
+            <span class="h-[1px] w-10 sm:w-20 bg-gradient-to-l from-transparent to-amber-400/80"></span>
+        </div>
+        <h1 class="font-codex ceremonial-pulse gold-text-gradient text-2xl sm:text-4xl md:text-5xl font-black tracking-[0.12em] uppercase">
+            YANKUIK XIUITL 2027
+        </h1>
+        <p class="font-codex mt-1.5 text-xs sm:text-base md:text-lg font-bold tracking-[0.22em] text-amber-200/95 uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+            AÑO DE TEZCATLIPOCA • EL ESPEJO HUMEANTE
+        </p>
+    </section>
+
+    <!-- Panel Inferior: Cuenta Regresiva Real + Controles Rituales -->
+    <footer class="fixed bottom-0 left-0 right-0 z-20 p-3 sm:p-5 flex flex-col items-center gap-2.5 pointer-events-none">
+        
+        <!-- Reloj Calendárico en Tiempo Real -->
+        <div class="obsidian-hud rounded-2xl sm:rounded-3xl px-5 py-3 sm:px-8 sm:py-4 flex flex-col items-center pointer-events-auto">
+            <div class="flex items-center gap-2 mb-1">
+                <span class="w-1.5 h-1.5 rotate-45 bg-amber-400"></span>
+                <span id="clockSubtitle" class="text-[10px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-amber-300/90">
+                    Cuenta Regresiva • 1 de Enero 2027
+                </span>
+                <span class="w-1.5 h-1.5 rotate-45 bg-teal-400"></span>
+            </div>
+
+            <div class="flex items-baseline justify-center gap-2.5 sm:gap-4 tabular-nums">
+                <div id="daysWrapper" class="hidden flex-col items-center">
+                    <span id="uiDays" class="font-codex text-2xl sm:text-4xl font-bold text-amber-100">00</span>
+                    <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-amber-200/60">Días</span>
+                </div>
+                <span id="daysColon" class="hidden text-xl sm:text-3xl font-light text-amber-400/50">:</span>
+
+                <div class="flex flex-col items-center">
+                    <span id="uiHours" class="font-codex text-3xl sm:text-5xl font-bold text-amber-100 drop-shadow-[0_0_12px_rgba(255,190,85,0.3)]">00</span>
+                    <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-amber-200/60">Horas</span>
+                </div>
+
+                <span class="text-2xl sm:text-4xl font-light text-amber-400/50 self-start mt-1">:</span>
+
+                <div class="flex flex-col items-center">
+                    <span id="uiMinutes" class="font-codex text-3xl sm:text-5xl font-bold text-amber-100 drop-shadow-[0_0_12px_rgba(255,190,85,0.3)]">00</span>
+                    <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-amber-200/60">Minutos</span>
+                </div>
+
+                <span class="text-2xl sm:text-4xl font-light text-amber-400/50 self-start mt-1">:</span>
+
+                <div class="flex flex-col items-center">
+                    <span id="uiSeconds" class="font-codex text-3xl sm:text-5xl font-bold text-amber-400 drop-shadow-[0_0_15px_rgba(245,158,11,0.45)]">00</span>
+                    <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-amber-200/60">Segundos</span>
+                </div>
+
+                <div class="flex flex-col items-center ml-0.5">
+                    <span id="uiMillis" class="font-codex text-lg sm:text-2xl font-semibold text-teal-300/90">00</span>
+                    <span class="text-[8px] sm:text-[9px] uppercase tracking-[0.2em] text-teal-200/60 mt-1">Ms</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botones Ceremoniales -->
+        <div class="flex flex-wrap items-center justify-center gap-2 pointer-events-auto">
+            <button id="btnSimulate" class="obsidian-hud hover:bg-amber-500/20 active:scale-95 transition-all duration-200 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-amber-200 border border-amber-400/50 flex items-center gap-2">
+                <span>🔮 Invocar Medianoche • Año de Tezcatlipoca</span>
+            </button>
+
+            <button id="btnReset" class="hidden obsidian-hud hover:bg-white/10 active:scale-95 transition-all duration-200 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-stone-200 border border-stone-400/35 flex items-center gap-1.5">
+                <span>⏳ Reiniciar Cuenta</span>
+            </button>
+
+            <button id="btnStokeFire" class="obsidian-hud hover:bg-teal-500/20 active:scale-95 transition-all duration-200 rounded-full px-3.5 py-2 text-xs sm:text-sm font-semibold text-teal-200 border border-teal-400/40 flex items-center gap-1.5">
+                <span>🔥 Avivar Braseros / Copal</span>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * YANKUIK XIUITL 2027 - AÑO DE TEZCATLIPOCA ("EL ESPEJO HUMEANTE")
+         * Escena 3D Fotorrealista con Three.js, Materiales PBR Procedurales,
+         * Shaders GLSL personalizados para Obsidiana Humeante y Cielo Nocturno,
+         * Sistema de Partículas de Fuego/Copal y Post-procesado UnrealBloomPass.
+         */
+        (() => {
+            // Referencias DOM
+            const container = document.getElementById('webgl-container');
+            const uiDays = document.getElementById('uiDays');
+            const daysWrapper = document.getElementById('daysWrapper');
+            const daysColon = document.getElementById('daysColon');
+            const uiHours = document.getElementById('uiHours');
+            const uiMinutes = document.getElementById('uiMinutes');
+            const uiSeconds = document.getElementById('uiSeconds');
+            const uiMillis = document.getElementById('uiMillis');
+            const btnSimulate = document.getElementById('btnSimulate');
+            const btnReset = document.getElementById('btnReset');
+            const btnStokeFire = document.getElementById('btnStokeFire');
+            const ceremonyBanner = document.getElementById('ceremonyBanner');
+            const liveBadgeText = document.getElementById('liveBadgeText');
+            const clockSubtitle = document.getElementById('clockSubtitle');
+            const statusPulse = document.getElementById('statusPulse');
+            const statusDot = document.getElementById('statusDot');
+            const camButtons = document.querySelectorAll('.cam-btn');
+
+            // Tiempo objetivo: 1 de enero de 2027 a las 00:00:00 hora local
+            const TARGET_TIMESTAMP = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
+
+            // Estados de la ceremonia
+            let isSimulating = false;
+            let isMidnightActive = false;
+            let ceremonyIntensity = 0.0; // 0 = Vigilia nocturna, 1 = Epifanía de Tezcatlipoca
+            let fireSurge = 0.0;         // Impulso extra al avivar los braseros
+
+            // Presets de cámara orbital
+            const CAMERA_PRESETS = {
+                teocalli: { pos: new THREE.Vector3(0, 14.5, 34), target: new THREE.Vector3(0, 11.5, -2) },
+                mirror:   { pos: new THREE.Vector3(0, 15.6, 8.2), target: new THREE.Vector3(0, 15.1, -3.2) },
+                cosmos:   { pos: new THREE.Vector3(-14, 10.5, 29), target: new THREE.Vector3(0, 21.0, -10) }
+            };
+            let cameraTransition = null;
+
+            // =========================================================================
+            // 1. INICIALIZACIÓN DE RENDERER, ESCENA, CÁMARA Y POST-PROCESADO
+            // =========================================================================
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x05070d, 0.0135);
+
+            const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 450);
+            camera.position.copy(CAMERA_PRESETS.teocalli.pos);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.12;
+            container.appendChild(renderer.domElement);
+
+            // Controles Orbitales suaves
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.target.copy(CAMERA_PRESETS.teocalli.target);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.055;
+            controls.minDistance = 4.5;
+            controls.maxDistance = 68;
+            controls.maxPolarAngle = Math.PI * 0.492; // Evita atravesar el suelo de piedra
+            controls.minPolarAngle = 0.15;
+            controls.update();
+
+            // Cancelar transición automática de cámara si el usuario toma el control manual
+            controls.addEventListener('start', () => {
+                cameraTransition = null;
+            });
+
+            // Post-procesado con Bloom realista para fuego, obsidiana y constelación
+            const renderScene = new THREE.RenderPass(scene, camera);
+            const bloomPass = new THREE.UnrealBloomPass(
+                new THREE.Vector2(window.innerWidth, window.innerHeight),
+                0.78, // strength
+                0.65, // radius
+                0.72  // threshold
+            );
+            const composer = new THREE.EffectComposer(renderer);
+            composer.addPass(renderScene);
+            composer.addPass(bloomPass);
+
+            // =========================================================================
+            // 2. GENERACIÓN PROCEDURAL DE TEXTURAS PBR (TEZONTLE, BASALTO, GLIFOS Y HUMO)
+            // =========================================================================
+            function createVolcanicStoneTextures() {
+                const size = 512;
+                const diffCanvas = document.createElement('canvas');
+                const bumpCanvas = document.createElement('canvas');
+                diffCanvas.width = bumpCanvas.width = size;
+                diffCanvas.height = bumpCanvas.height = size;
+                const dCtx = diffCanvas.getContext('2d');
+                const bCtx = bumpCanvas.getContext('2d');
+
+                // Base de basalto oscuro y tezontle rojizo-negro
+                dCtx.fillStyle = '#1b191c';
+                dCtx.fillRect(0, 0, size, size);
+                bCtx.fillStyle = '#808080';
+                bCtx.fillRect(0, 0, size, size);
+
+                // Porosidad volcánica y vetas minerales
+                for (let i = 0; i < 14000; i++) {
+                    const x = Math.random() * size;
+                    const y = Math.random() * size;
+                    const r = 0.6 + Math.random() * 2.6;
+                    const isTezontle = Math.random() > 0.72;
+
+                    dCtx.fillStyle = isTezontle
+                        ? `rgba(${48 + Math.random() * 28}, ${22 + Math.random() * 14}, ${24 + Math.random() * 12}, 0.45)`
+                        : `rgba(${18 + Math.random() * 24}, ${18 + Math.random() * 24}, ${22 + Math.random() * 26}, 0.5)`;
+                    dCtx.beginPath();
+                    dCtx.arc(x, y, r, 0, Math.PI * 2);
+                    dCtx.fill();
+
+                    const shade = Math.floor(40 + Math.random() * 155);
+                    bCtx.fillStyle = `rgba(${shade},${shade},${shade},0.45)`;
+                    bCtx.beginPath();
+                    bCtx.arc(x, y, r, 0, Math.PI * 2);
+                    bCtx.fill();
+                }
+
+                // Sillares labrados (juntas de mampostería mexica)
+                const rows = 8;
+                const rowH = size / rows;
+                dCtx.strokeStyle = 'rgba(8, 8, 10, 0.75)';
+                bCtx.strokeStyle = 'rgba(15, 15, 15, 0.9)';
+                dCtx.lineWidth = 3;
+                bCtx.lineWidth = 4;
+
+                for (let r = 0; r < rows; r++) {
+                    const y = r * rowH;
+                    dCtx.beginPath(); dCtx.moveTo(0, y); dCtx.lineTo(size, y); dCtx.stroke();
+                    bCtx.beginPath(); bCtx.moveTo(0, y); bCtx.lineTo(size, y); bCtx.stroke();
+
+                    const cols = 4;
+                    const colW = size / cols;
+                    const offset = (r % 2) * (colW * 0.5);
+                    for (let c = 0; c <= cols; c++) {
+                        const x = (c * colW + offset) % size;
+                        dCtx.beginPath(); dCtx.moveTo(x, y); dCtx.lineTo(x, y + rowH); dCtx.stroke();
+                        bCtx.beginPath(); bCtx.moveTo(x, y); bCtx.lineTo(x, y + rowH); bCtx.stroke();
+                    }
+                }
+
+                const map = new THREE.CanvasTexture(diffCanvas);
+                const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+                map.wrapS = map.wrapT = bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+                map.repeat.set(4, 2);
+                bumpMap.repeat.set(4, 2);
+                return { map, bumpMap };
+            }
+
+            // Textura de relieve ceremonial: Bandas faciales de Tezcatlipoca (Ixtlapaltetl) y glifos Xiuhpohualli
+            function createTezcatlipocaReliefTexture() {
+                const size = 512;
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                ctx.fillStyle = '#18171c';
+                ctx.fillRect(0, 0, size, size);
+
+                // Bandas horizontales características de Tezcatlipoca (Negro obsidiana y ocre/oro)
+                const bands = [
+                    { y: 40, h: 55, color: '#090a0f' },
+                    { y: 115, h: 42, color: '#c6932b' },
+                    { y: 180, h: 75, color: '#0b0c12' },
+                    { y: 280, h: 42, color: '#c6932b' },
+                    { y: 345, h: 65, color: '#090a0f' }
+                ];
+                bands.forEach(b => {
+                    ctx.fillStyle = b.color;
+                    ctx.fillRect(28, b.y, size - 56, b.h);
+                });
+
+                // Glifo central del Espejo Humeante (Tezcatl) y anillos calendáricos
+                ctx.save();
+                ctx.translate(size / 2, size / 2);
+                ctx.strokeStyle = '#e5bd5b';
+                ctx.lineWidth = 8;
+                ctx.beginPath();
+                ctx.arc(0, 0, 145, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(0, 0, 118, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // 20 marcas de los días del Tonalpohualli alrededor del anillo
+                for (let i = 0; i < 20; i++) {
+                    const ang = (i / 20) * Math.PI * 2;
+                    ctx.save();
+                    ctx.rotate(ang);
+                    ctx.fillStyle = i % 5 === 0 ? '#2dd4bf' : '#e5bd5b';
+                    ctx.beginPath();
+                    ctx.arc(0, -131, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Volutas de humo (Popoca) saliendo del espejo grabado
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 5;
+                for (let v = 0; v < 4; v++) {
+                    ctx.save();
+                    ctx.rotate((v * Math.PI) / 2 + 0.4);
+                    ctx.beginPath();
+                    ctx.moveTo(0, -145);
+                    ctx.bezierCurveTo(35, -175, -35, -195, 12, -225);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+                ctx.restore();
+
+                // Marco grecado mexica (Xicalcoliuhqui)
+                ctx.strokeStyle = '#b98b2c';
+                ctx.lineWidth = 10;
+                ctx.strokeRect(14, 14, size - 28, size - 28);
+
+                const tex = new THREE.CanvasTexture(canvas);
+                return tex;
+            }
+
+            // Textura suave radial para partículas de humo de copal, chispas y estrellas
+            function createSoftParticleTexture(innerColor, outerColor) {
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = 128;
+                const ctx = canvas.getContext('2d');
+                const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+                grad.addColorStop(0, innerColor);
+                grad.addColorStop(0.45, outerColor);
+                grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 128, 128);
+                return new THREE.CanvasTexture(canvas);
+            }
+
+            const stoneTex = createVolcanicStoneTextures();
+            const reliefTex = createTezcatlipocaReliefTexture();
+            const fireSpriteTex = createSoftParticleTexture('rgba(255, 250, 220, 1)', 'rgba(255, 140, 20, 0.55)');
+            const smokeSpriteTex = createSoftParticleTexture('rgba(190, 215, 225, 0.42)', 'rgba(90, 120, 140, 0.14)');
+            const starSpriteTex = createSoftParticleTexture('rgba(255, 255, 255, 1)', 'rgba(180, 220, 255, 0.35)');
+
+            // Materiales PBR principales
+            const volcanicStoneMat = new THREE.MeshStandardMaterial({
+                map: stoneTex.map,
+                bumpMap: stoneTex.bumpMap,
+                bumpScale: 0.22,
+                roughness: 0.88,
+                metalness: 0.08
+            });
+
+            const carvedGoldStoneMat = new THREE.MeshStandardMaterial({
+                map: reliefTex,
+                bumpMap: reliefTex,
+                bumpScale: 0.18,
+                roughness: 0.48,
+                metalness: 0.45
+            });
+
+            const darkBasaltMat = new THREE.MeshStandardMaterial({
+                color: 0x15171e,
+                bumpMap: stoneTex.bumpMap,
+                bumpScale: 0.14,
+                roughness: 0.62,
+                metalness: 0.22
+            });
+
+            const ceremonialGoldMat = new THREE.MeshStandardMaterial({
+                color: 0xd4af37,
+                roughness: 0.26,
+                metalness: 0.88,
+                emissive: 0x3a2605,
+                emissiveIntensity: 0.35
+            });
+
+            // =========================================================================
+            // 3. CIELO NOCTURNO ESTRELLADO, VÍA LÁCTEA Y CONSTELACIÓN DE TEZCATLIPOCA
+            // =========================================================================
+            const skyDomeGeo = new THREE.SphereGeometry(210, 48, 32);
+            const skyDomeMat = new THREE.ShaderMaterial({
+                side: THREE.BackSide,
+                depthWrite: false,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uCeremony: { value: 0 }
+                },
+                vertexShader: `
+                    varying vec3 vWorldDir;
+                    void main() {
+                        vWorldDir = normalize(position);
+                        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                    }
+                `,
+                fragmentShader: `
+                    varying vec3 vWorldDir;
+                    uniform float uTime;
+                    uniform float uCeremony;
+
+                    float hash(vec3 p) {
+                        p = fract(p * 0.3183099 + 0.1);
+                        p *= 17.0;
+                        return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+                    }
+
+                    float noise(vec3 x) {
+                        vec3 i = floor(x);
+                        vec3 f = fract(x);
+                        f = f * f * (3.0 - 2.0 * f);
+                        return mix(
+                            mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+                                mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+                            mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                                mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+                            f.z
+                        );
+                    }
+
+                    void main() {
+                        vec3 d = normalize(vWorldDir);
+                        float horizon = clamp(d.y * 1.6 + 0.12, 0.0, 1.0);
+
+                        // Gradiente nocturno profundo (obsidiana azulada hacia cenit)
+                        vec3 lowSky = vec3(0.035, 0.042, 0.068);
+                        vec3 highSky = vec3(0.008, 0.012, 0.026);
+                        vec3 col = mix(lowSky, highSky, horizon);
+
+                        // Banda diagonal de la Vía Láctea (Citlalicue)
+                        float bandCoord = dot(d, normalize(vec3(0.55, 0.62, -0.55)));
+                        float milkyBand = exp(-pow(bandCoord * 4.2, 2.0)) * smoothstep(0.02, 0.35, d.y);
+                        float n1 = noise(d * 9.0 + vec3(uTime * 0.008));
+                        float n2 = noise(d * 22.0 - vec3(uTime * 0.012));
+                        float dust = smoothstep(0.32, 0.85, n1 * 0.65 + n2 * 0.35);
+
+                        vec3 milkyColor = mix(vec3(0.08, 0.14, 0.24), vec3(0.22, 0.16, 0.32), n2);
+                        col += milkyBand * dust * milkyColor * (0.75 + 0.45 * uCeremony);
+
+                        // Resplandor místico turquesa/dorado en el cenit durante el Año Nuevo
+                        float zenithGlow = pow(max(0.0, d.y), 3.0);
+                        col += zenithGlow * vec3(0.03, 0.14, 0.16) * uCeremony;
+
+                        gl_FragColor = vec4(col, 1.0);
+                    }
+                `
+            });
+            const skyDome = new THREE.Mesh(skyDomeGeo, skyDomeMat);
+            scene.add(skyDome);
+
+            // Campo de estrellas 3D reales
+            const starCount = 2600;
+            const starGeo = new THREE.BufferGeometry();
+            const starPositions = new Float32Array(starCount * 3);
+            const starColors = new Float32Array(starCount * 3);
+
+            for (let i = 0; i < starCount; i++) {
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(Math.random()); // Hemisferio superior
+                const r = 135 + Math.random() * 60;
+                starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                starPositions[i * 3 + 1] = Math.max(2, r * Math.cos(phi));
+                starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+                const temp = Math.random();
+                const c = new THREE.Color();
+                if (temp > 0.82) c.setHex(0xffdf9e);      // Estrella dorada
+                else if (temp > 0.6) c.setHex(0x9be7ff);  // Azul estelar
+                else c.setHex(0xeef4ff);                  // Blanco puro
+                starColors[i * 3] = c.r;
+                starColors[i * 3 + 1] = c.g;
+                starColors[i * 3 + 2] = c.b;
+            }
+            starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+            starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+
+            const starMat = new THREE.PointsMaterial({
+                size: 1.15,
+                map: starSpriteTex,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.9,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+            const starField = new THREE.Points(starGeo, starMat);
+            scene.add(starField);
+
+            // Constelación de Tezcatlipoca (Osa Mayor / El Carro en la cosmogonía mexica)
+            const constellationGroup = new THREE.Group();
+            const ursaMajorCoords = [
+                new THREE.Vector3(-18, 34, -36), // Dubhe
+                new THREE.Vector3(-12, 33, -37), // Merak
+                new THREE.Vector3(-11, 28, -38), // Phecda
+                new THREE.Vector3(-17, 28.5, -37), // Megrez
+                new THREE.Vector3(-22, 26.5, -36), // Alioth
+                new THREE.Vector3(-27, 25.0, -35), // Mizar
+                new THREE.Vector3(-32, 22.0, -34)  // Alkaid (Pie mutilado donde nace el espejo)
+            ];
+
+            const constLineGeo = new THREE.BufferGeometry().setFromPoints([
+                ursaMajorCoords[0], ursaMajorCoords[1],
+                ursaMajorCoords[1], ursaMajorCoords[2],
+                ursaMajorCoords[2], ursaMajorCoords[3],
+                ursaMajorCoords[3], ursaMajorCoords[0],
+                ursaMajorCoords[3], ursaMajorCoords[4],
+                ursaMajorCoords[4], ursaMajorCoords[5],
+                ursaMajorCoords[5], ursaMajorCoords[6]
+            ]);
+            const constLineMat = new THREE.LineBasicMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.28
+            });
+            const constellationLines = new THREE.LineSegments(constLineGeo, constLineMat);
+            constellationGroup.add(constellationLines);
+
+            const constStarMeshes = [];
+            ursaMajorCoords.forEach((pt, idx) => {
+                const sMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(idx === 6 ? 0.45 : 0.32, 12, 12),
+                    new THREE.MeshBasicMaterial({ color: idx === 6 ? 0xffd166 : 0x7dd3fc })
+                );
+                sMesh.position.copy(pt);
+                constellationGroup.add(sMesh);
+                constStarMeshes.push(sMesh);
+            });
+            scene.add(constellationGroup);
+
+            // =========================================================================
+            // 4. CONSTRUCCIÓN DEL TEOCALLI (TEMPLO MAYOR DE TEZCATLIPOCA)
+            // =========================================================================
+            const templeGroup = new THREE.Group();
+            scene.add(templeGroup);
+
+            // Plaza ceremonial de losas volcánicas
+            const plaza = new THREE.Mesh(new THREE.CylinderGeometry(68, 72, 1.2, 48), volcanicStoneMat);
+            plaza.position.y = -0.6;
+            plaza.receiveShadow = true;
+            templeGroup.add(plaza);
+
+            // 4 Cuerpos piramidales escalonados (Talud-Tablero mexica)
+            const tierSpecs = [
+                { w: 34, d: 30, h: 3.0, y: 1.5 },
+                { w: 27, d: 24, h: 2.8, y: 4.4 },
+                { w: 21, d: 18.5, h: 2.6, y: 7.1 },
+                { w: 16, d: 14, h: 2.3, y: 9.55 }
+            ];
+
+            tierSpecs.forEach((t, idx) => {
+                const body = new THREE.Mesh(new THREE.BoxGeometry(t.w, t.h, t.d), volcanicStoneMat);
+                body.position.y = t.y;
+                body.castShadow = true;
+                body.receiveShadow = true;
+                templeGroup.add(body);
+
+                // Cornisa / Tablero superior labrado
+                const cornice = new THREE.Mesh(new THREE.BoxGeometry(t.w + 0.55, 0.42, t.d + 0.55), darkBasaltMat);
+                cornice.position.y = t.y + t.h * 0.5 - 0.1;
+                cornice.castShadow = true;
+                cornice.receiveShadow = true;
+                templeGroup.add(cornice);
+
+                // Friso frontal con glifos de Tezcatlipoca
+                const frieze = new THREE.Mesh(new THREE.BoxGeometry(t.w * 0.72, 0.55, 0.25), carvedGoldStoneMat);
+                frieze.position.set(0, t.y + t.h * 0.2, t.d * 0.5 + 0.1);
+                templeGroup.add(frieze);
+            });
+
+            // Escalinata monumental frontal (36 escalones tallados)
+            const numSteps = 36;
+            const totalStairH = 10.7;
+            const stairStartZ = 19.5;
+            const stairEndZ = 7.0;
+            const stairW = 7.4;
+
+            for (let i = 0; i < numSteps; i++) {
+                const frac = i / numSteps;
+                const stepH = totalStairH / numSteps;
+                const y = (i + 0.5) * stepH;
+                const z = stairStartZ - frac * (stairStartZ - stairEndZ);
+                const depth = (stairStartZ - stairEndZ) / numSteps + 0.35;
+
+                const step = new THREE.Mesh(new THREE.BoxGeometry(stairW, stepH * 1.15, depth), volcanicStoneMat);
+                step.position.set(0, y, z);
+                step.castShadow = true;
+                step.receiveShadow = true;
+                templeGroup.add(step);
+            }
+
+            // Alfardas laterales inclinadas y Cabezas de Serpiente de Fuego (Xiuhcóatl) en la base
+            [-1, 1].forEach(side => {
+                const alfardaX = side * (stairW * 0.5 + 0.65);
+                const dx = 0;
+                const dy = totalStairH;
+                const dz = stairEndZ - stairStartZ;
+                const length = Math.hypot(dy, dz);
+                const angle = Math.atan2(dy, -dz);
+
+                const alfarda = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.9, length), darkBasaltMat);
+                alfarda.position.set(alfardaX, totalStairH * 0.5 + 0.2, (stairStartZ + stairEndZ) * 0.5);
+                alfarda.rotation.x = angle;
+                alfarda.castShadow = true;
+                alfarda.receiveShadow = true;
+                templeGroup.add(alfarda);
+
+                // Cabeza monolítica de Xiuhcóatl (Serpiente de Fuego) al pie de cada alfarda
+                const headGroup = new THREE.Group();
+                headGroup.position.set(alfardaX, 1.05, stairStartZ + 0.7);
+
+                const cranium = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.45, 2.1), darkBasaltMat);
+                cranium.castShadow = true;
+                headGroup.add(cranium);
+
+                const snout = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.75, 1.1), carvedGoldStoneMat);
+                snout.position.set(0, 0.25, 1.15);
+                headGroup.add(snout);
+
+                // Colmillos de piedra
+                [-0.38, 0.38].forEach(fx => {
+                    const fang = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.55, 6), ceremonialGoldMat);
+                    fang.position.set(fx, -0.25, 1.45);
+                    fang.rotation.x = Math.PI;
+                    headGroup.add(fang);
+                });
+
+                // Ojos incrustados de obsidiana y oro
+                [-0.55, 0.55].forEach(ex => {
+                    const eye = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.16, 12, 12),
+                        new THREE.MeshStandardMaterial({
+                            color: 0xffb703,
+                            emissive: 0xd97706,
+                            emissiveIntensity: 0.9
+                        })
+                    );
+                    eye.position.set(ex, 0.35, 0.85);
+                    headGroup.add(eye);
+                });
+
+                templeGroup.add(headGroup);
+            });
+
+            // =========================================================================
+            // 5. SANTUARIO SUPERIOR Y EL MONUMENTAL ESPEJO DE OBSIDIANA NEGRA (TEZCATL)
+            // =========================================================================
+            const sanctuaryY = 10.7;
+
+            // Basamento del santuario superior con relieves de Tezcatlipoca
+            const altarBase = new THREE.Mesh(new THREE.BoxGeometry(9.6, 1.35, 7.6), carvedGoldStoneMat);
+            altarBase.position.set(0, sanctuaryY + 0.675, -2.5);
+            altarBase.castShadow = true;
+            altarBase.receiveShadow = true;
+            templeGroup.add(altarBase);
+
+            // Pedestal escalonado con el glifo del pie mutilado sustituido por espejo
+            const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.85, 1.3, 8), darkBasaltMat);
+            pedestal.position.set(0, sanctuaryY + 1.95, -2.8);
+            pedestal.castShadow = true;
+            templeGroup.add(pedestal);
+
+            const goldRingPedestal = new THREE.Mesh(new THREE.TorusGeometry(2.42, 0.12, 16, 48), ceremonialGoldMat);
+            goldRingPedestal.rotation.x = Math.PI / 2;
+            goldRingPedestal.position.set(0, sanctuaryY + 2.58, -2.8);
+            templeGroup.add(goldRingPedestal);
+
+            // Grupo del Espejo de Obsidiana Negra (Tezcatl)
+            const mirrorGroup = new THREE.Group();
+            mirrorGroup.position.set(0, sanctuaryY + 5.15, -2.8);
+            templeGroup.add(mirrorGroup);
+
+            // Marco monolítico circular de obsidiana tallada y oro con volutas de humo (Popoca)
+            const outerFrame = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.34, 24, 64), darkBasaltMat);
+            outerFrame.castShadow = true;
+            mirrorGroup.add(outerFrame);
+
+            const innerGoldRim = new THREE.Mesh(new THREE.TorusGeometry(2.26, 0.09, 16, 64), ceremonialGoldMat);
+            innerGoldRim.position.z = 0.12;
+            mirrorGroup.add(innerGoldRim);
+
+            // Volutas de humo labradas y penacho de plumas de quetzal y garza coronando el espejo
+            const plumeGroup = new THREE.Group();
+            plumeGroup.position.set(0, 2.65, -0.05);
+            mirrorGroup.add(plumeGroup);
+
+            const featherCount = 17;
+            for (let i = 0; i < featherCount; i++) {
+                const norm = (i / (featherCount - 1)) * 2 - 1; // -1 a 1
+                const angle = norm * 0.95;
+                const len = 2.35 - Math.abs(norm) * 0.75;
+
+                const featherMat = new THREE.MeshStandardMaterial({
+                    color: i % 2 === 0 ? 0x0d5c46 : 0xd8d4c8, // Plumas de quetzal (verde profundo) y garza blanca
+                    roughness: 0.38,
+                    metalness: 0.35,
+                    emissive: i % 2 === 0 ? 0x04291f : 0x1e1d1a,
+                    emissiveIntensity: 0.4
+                });
+
+                const feather = new THREE.Mesh(new THREE.ConeGeometry(0.16, len, 6), featherMat);
+                feather.position.set(Math.sin(angle) * 1.15, Math.cos(angle) * (len * 0.55), 0);
+                feather.rotation.z = -angle;
+                plumeGroup.add(feather);
+            }
+
+            // Broche solar de oro en la base del penacho
+            const plumeClasp = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.25, 24), ceremonialGoldMat);
+            plumeClasp.rotation.x = Math.PI / 2;
+            plumeClasp.position.set(0, 0.1, 0.15);
+            plumeGroup.add(plumeClasp);
+
+            // Disco de Obsidiana Negra Pulida (Material Físico PBR con reflejos especulares)
+            const obsidianDiscGeo = new THREE.CircleGeometry(2.24, 64);
+            const obsidianPhysicalMat = new THREE.MeshPhysicalMaterial({
+                color: 0x040508,
+                metalness: 0.88,
+                roughness: 0.06,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.04,
+                reflectivity: 1.0
+            });
+            const obsidianPhysicalDisc = new THREE.Mesh(obsidianDiscGeo, obsidianPhysicalMat);
+            obsidianPhysicalDisc.position.z = 0.04;
+            mirrorGroup.add(obsidianPhysicalDisc);
+
+            // Capa Shader GLSL de Humo Interno Arremolinado en el Espejo de Obsidiana
+            const obsidianSmokeMat = new THREE.ShaderMaterial({
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uCeremony: { value: 0 },
+                    uFireSurge: { value: 0 }
+                },
+                vertexShader: `
+                    varying vec2 vUv;
+                    void main() {
+                        vUv = uv * 2.0 - 1.0;
+                        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                    }
+                `,
+                fragmentShader: `
+                    varying vec2 vUv;
+                    uniform float uTime;
+                    uniform float uCeremony;
+                    uniform float uFireSurge;
+
+                    float hash(vec2 p) {
+                        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+                    }
+
+                    float noise(vec2 p) {
+                        vec2 i = floor(p);
+                        vec2 f = fract(p);
+                        f = f * f * (3.0 - 2.0 * f);
+                        return mix(
+                            mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+                            f.y
+                        );
+                    }
+
+                    float fbm(vec2 p) {
+                        float v = 0.0;
+                        float a = 0.5;
+                        for (int i = 0; i < 5; i++) {
+                            v += a * noise(p);
+                            p = p * 2.05 + vec2(1.7, 9.2);
+                            a *= 0.5;
+                        }
+                        return v;
+                    }
+
+                    void main() {
+                        float r = length(vUv);
+                        if (r > 1.0) discard;
+
+                        // Remolino hipnótico dentro de la obsidiana
+                        float angle = atan(vUv.y, vUv.x);
+                        float swirl = angle + (2.6 - r * 2.1) * (0.65 + uCeremony * 1.15) - uTime * (0.45 + uCeremony * 0.7);
+                        vec2 q = vec2(cos(swirl), sin(swirl)) * r * 2.8;
+
+                        float n1 = fbm(q + vec2(uTime * 0.18, -uTime * 0.14));
+                        float n2 = fbm(q * 1.8 - vec2(n1 * 1.5, uTime * 0.25));
+                        float smoke = smoothstep(0.28, 0.88, n2);
+
+                        // Ondas concéntricas de resonancia
+                        float ripple = sin(r * 18.0 - uTime * (2.6 + uCeremony * 3.0)) * 0.5 + 0.5;
+                        ripple *= smoothstep(1.0, 0.15, r) * (0.18 + 0.35 * uCeremony);
+
+                        // Paleta mística: púrpura obsidiana, turquesa espectral, plata y oro viejo
+                        vec3 purpleMist = vec3(0.24, 0.09, 0.38);
+                        vec3 spectralTeal = vec3(0.06, 0.65, 0.68);
+                        vec3 moltenGold = vec3(0.95, 0.72, 0.22);
+
+                        vec3 col = mix(purpleMist, spectralTeal, n1);
+                        col = mix(col, moltenGold, pow(smoke, 2.2) * (0.35 + 0.65 * uCeremony + uFireSurge * 0.3));
+                        col += vec3(0.75, 0.82, 0.92) * ripple * 0.45;
+
+                        // Núcleo brillante en el centro del espejo al abrirse el ciclo
+                        float core = exp(-r * (4.2 - uCeremony * 2.1)) * (0.25 + 0.85 * uCeremony);
+                        col += moltenGold * core;
+
+                        float edgeFade = smoothstep(1.0, 0.86, r);
+                        float alpha = clamp((smoke * (0.58 + 0.38 * uCeremony) + core) * edgeFade, 0.0, 0.96);
+
+                        gl_FragColor = vec4(col, alpha);
+                    }
+                `
+            });
+            const obsidianSmokeDisc = new THREE.Mesh(obsidianDiscGeo, obsidianSmokeMat);
+            obsidianSmokeDisc.position.z = 0.06;
+            mirrorGroup.add(obsidianSmokeDisc);
+
+            // Haz de luz celestial proyectado desde el Espejo hacia el firmamento en medianoche
+            const beamGeo = new THREE.CylinderGeometry(0.45, 2.15, 75, 32, 1, true);
+            beamGeo.translate(0, 37.5, 0);
+            const beamMat = new THREE.ShaderMaterial({
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uCeremony: { value: 0 }
+                },
+                vertexShader: `
+                    varying vec2 vUv;
+                    void main() {
+                        vUv = uv;
+                        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                    }
+                `,
+                fragmentShader: `
+                    varying vec2 vUv;
+                    uniform float uTime;
+                    uniform float uCeremony;
+                    void main() {
+                        if (uCeremony <= 0.01) discard;
+                        float fadeY = pow(1.0 - vUv.y, 1.65) * smoothstep(0.0, 0.06, vUv.y);
+                        float shimmer = 0.78 + 0.22 * sin(vUv.y * 24.0 - uTime * 5.0 + vUv.x * 12.56);
+                        vec3 col = mix(vec3(0.12, 0.78, 0.76), vec3(0.98, 0.78, 0.28), 1.0 - vUv.y);
+                        gl_FragColor = vec4(col, fadeY * shimmer * uCeremony * 0.42);
+                    }
+                `
+            });
+            const celestialBeam = new THREE.Mesh(beamGeo, beamMat);
+            celestialBeam.position.set(0, sanctuaryY + 5.15, -2.6);
+            celestialBeam.rotation.x = 0.14;
+            scene.add(celestialBeam);
+
+            // =========================================================================
+            // 6. SILUETA ETÉREA DEL JAGUAR NOCTURNO (TEPEYÓLLOTL / NAHUAL DE TEZCATLIPOCA)
+            // =========================================================================
+            const jaguarGroup = new THREE.Group();
+            jaguarGroup.position.set(0, sanctuaryY + 11.2, -3.5);
+            scene.add(jaguarGroup);
+
+            // Generar nube de partículas esculpida con la anatomía de un jaguar acechante
+            const jaguarPoints = [];
+            const jaguarColors = [];
+
+            function addJaguarCluster(cx, cy, cz, rx, ry, rz, count, isEyeOrSpot) {
+                for (let i = 0; i < count; i++) {
+                    const u = Math.random() * Math.PI * 2;
+                    const v = Math.acos(2 * Math.random() - 1);
+                    const rad = 0.75 + Math.random() * 0.25; // Mayor densidad en la superficie
+                    const x = cx + Math.sin(v) * Math.cos(u) * rx * rad;
+                    const y = cy + Math.cos(v) * ry * rad;
+                    const z = cz + Math.sin(v) * Math.sin(u) * rz * rad;
+                    jaguarPoints.push(x, y, z);
+
+                    const c = new THREE.Color();
+                    if (isEyeOrSpot === 'eye') {
+                        c.setHex(0xffc300);
+                    } else if (Math.random() > 0.72) {
+                        c.setHex(0x2dd4bf); // Rosetas de jaguar turquesa espectral
+                    } else {
+                        c.setHex(0xd4af37); // Aura dorada y obsidiana
+                    }
+                    jaguarColors.push(c.r, c.g, c.b);
+                }
+            }
+
+            // Torso musculoso, pecho, cabeza felina, orejas, extremidades y cola curva
+            addJaguarCluster(0, 0.2, 0.2, 1.55, 1.15, 2.6, 520, false);    // Torso
+            addJaguarCluster(0, 0.55, 1.9, 1.35, 1.15, 1.25, 260, false);  // Pecho/hombros
+            addJaguarCluster(0, 1.15, 3.35, 0.92, 0.85, 1.05, 240, false); // Cráneo
+            addJaguarCluster(0, 0.95, 4.15, 0.55, 0.48, 0.55, 90, false);  // Hocico
+            addJaguarCluster(-0.55, 1.85, 3.1, 0.22, 0.35, 0.18, 45, false); // Oreja izq
+            addJaguarCluster(0.55, 1.85, 3.1, 0.22, 0.35, 0.18, 45, false);  // Oreja der
+            // Ojos felinos incandescentes
+            addJaguarCluster(-0.36, 1.25, 4.05, 0.12, 0.08, 0.12, 35, 'eye');
+            addJaguarCluster(0.36, 1.25, 4.05, 0.12, 0.08, 0.12, 35, 'eye');
+            // Patas delanteras y traseras
+            addJaguarCluster(-0.85, -0.9, 1.85, 0.38, 1.15, 0.45, 110, false);
+            addJaguarCluster(0.85, -0.9, 1.85, 0.38, 1.15, 0.45, 110, false);
+            addJaguarCluster(-0.95, -0.75, -1.55, 0.45, 1.1, 0.65, 110, false);
+            addJaguarCluster(0.95, -0.75, -1.55, 0.45, 1.1, 0.65, 110, false);
+            // Cola ondulante
+            for (let t = 0; t <= 1; t += 0.05) {
+                addJaguarCluster(
+                    Math.sin(t * 4.5) * 0.65,
+                    0.3 + Math.pow(t, 1.6) * 2.1,
+                    -2.3 - t * 3.1,
+                    0.22 * (1 - t * 0.4),
+                    0.22 * (1 - t * 0.4),
+                    0.25,
+                    16,
+                    false
+                );
+            }
+
+            const jaguarGeo = new THREE.BufferGeometry();
+            jaguarGeo.setAttribute('position', new THREE.Float32BufferAttribute(jaguarPoints, 3));
+            jaguarGeo.setAttribute('color', new THREE.Float32BufferAttribute(jaguarColors, 3));
+
+            const jaguarMat = new THREE.PointsMaterial({
+                size: 0.34,
+                map: starSpriteTex,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.0,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+            const jaguarSpirit = new THREE.Points(jaguarGeo, jaguarMat);
+            jaguarGroup.add(jaguarSpirit);
+
+            // =========================================================================
+            // 7. BRASEROS CEREMONIALES (TLECUILES), FUEGO REALISTA Y HUMO DE COPAL
+            // =========================================================================
+            const brazierLocations = [
+                new THREE.Vector3(-5.2, 0.9, 20.8),
+                new THREE.Vector3(5.2, 0.9, 20.8),
+                new THREE.Vector3(-5.6, sanctuaryY + 0.85, 1.2),
+                new THREE.Vector3(5.6, sanctuaryY + 0.85, 1.2)
+            ];
+
+            const brazierLights = [];
+
+            brazierLocations.forEach((pos, idx) => {
+                const bGroup = new THREE.Group();
+                bGroup.position.copy(pos);
+
+                // Copa de piedra labrada del tlecuil
+                const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 0.68, 1.25, 16), darkBasaltMat);
+                bowl.castShadow = true;
+                bowl.receiveShadow = true;
+                bGroup.add(bowl);
+
+                const rim = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.12, 12, 24), ceremonialGoldMat);
+                rim.rotation.x = Math.PI / 2;
+                rim.position.y = 0.6;
+                bGroup.add(rim);
+
+                // Brasas incandescentes en el interior
+                const embers = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.95, 0.8, 0.25, 16),
+                    new THREE.MeshBasicMaterial({ color: 0xff6b00 })
+                );
+                embers.position.y = 0.52;
+                bGroup.add(embers);
+
+                templeGroup.add(bGroup);
+
+                // Luz puntual dinámica parpadeante por cada brasero
+                const pLight = new THREE.PointLight(0xff8c24, 2.4, 26, 1.7);
+                pLight.position.set(pos.x, pos.y + 1.4, pos.z);
+                pLight.castShadow = idx >= 2; // Sombras reales desde los braseros superiores
+                scene.add(pLight);
+                brazierLights.push({ light: pLight, basePos: pos.clone(), phase: idx * 1.7 });
+            });
+
+            // Sistema de partículas de Fuego Ceremonial y Chispas de Fuego Nuevo
+            const FIRE_PARTICLES_PER_BRAZIER = 75;
+            const totalFireParticles = brazierLocations.length * FIRE_PARTICLES_PER_BRAZIER;
+            const fireGeo = new THREE.BufferGeometry();
+            const firePositions = new Float32Array(totalFireParticles * 3);
+            const fireColors = new Float32Array(totalFireParticles * 3);
+            const fireMeta = [];
+
+            for (let b = 0; b < brazierLocations.length; b++) {
+                const origin = brazierLocations[b];
+                for (let i = 0; i < FIRE_PARTICLES_PER_BRAZIER; i++) {
+                    const idx = b * FIRE_PARTICLES_PER_BRAZIER + i;
+                    fireMeta.push({
+                        origin,
+                        life: Math.random(),
+                        speed: 0.65 + Math.random() * 0.85,
+                        angle: Math.random() * Math.PI * 2,
+                        radius: Math.random() * 0.58
+                    });
+                    firePositions[idx * 3] = origin.x;
+                    firePositions[idx * 3 + 1] = origin.y + 0.6;
+                    firePositions[idx * 3 + 2] = origin.z;
+                }
+            }
+            fireGeo.setAttribute('position', new THREE.BufferAttribute(firePositions, 3));
+            fireGeo.setAttribute('color', new THREE.BufferAttribute(fireColors, 3));
+
+            const fireMat = new THREE.PointsMaterial({
+                size: 1.05,
+                map: fireSpriteTex,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.92,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+            const fireSystem = new THREE.Points(fireGeo, fireMat);
+            scene.add(fireSystem);
+
+            // Sistema de partículas de Humo de Copal ascendente
+            const SMOKE_PARTICLES_PER_BRAZIER = 65;
+            const totalSmokeParticles = brazierLocations.length * SMOKE_PARTICLES_PER_BRAZIER;
+            const smokeGeo = new THREE.BufferGeometry();
+            const smokePositions = new Float32Array(totalSmokeParticles * 3);
+            const smokeColors = new Float32Array(totalSmokeParticles * 3);
+            const smokeMeta = [];
+
+            for (let b = 0; b < brazierLocations.length; b++) {
+                const origin = brazierLocations[b];
+                for (let i = 0; i < SMOKE_PARTICLES_PER_BRAZIER; i++) {
+                    smokeMeta.push({
+                        origin,
+                        life: Math.random(),
+                        speed: 0.22 + Math.random() * 0.25,
+                        swirlOffset: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+            smokeGeo.setAttribute('position', new THREE.BufferAttribute(smokePositions, 3));
+            smokeGeo.setAttribute('color', new THREE.BufferAttribute(smokeColors, 3));
+
+            const smokeMat = new THREE.PointsMaterial({
+                size: 2.65,
+                map: smokeSpriteTex,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.34,
+                depthWrite: false
+            });
+            const smokeSystem = new THREE.Points(smokeGeo, smokeMat);
+            scene.add(smokeSystem);
+
+            // Vórtice de Chispas de Fuego Nuevo emergiendo del Espejo de Obsidiana en Medianoche
+            const vortexCount = 420;
+            const vortexGeo = new THREE.BufferGeometry();
+            const vortexPositions = new Float32Array(vortexCount * 3);
+            const vortexColors = new Float32Array(vortexCount * 3);
+            const vortexMeta = [];
+
+            for (let i = 0; i < vortexCount; i++) {
+                vortexMeta.push({
+                    life: Math.random(),
+                    angle: Math.random() * Math.PI * 2,
+                    speed: 0.35 + Math.random() * 0.55,
+                    spread: 0.4 + Math.random() * 1.4
+                });
+            }
+            vortexGeo.setAttribute('position', new THREE.BufferAttribute(vortexPositions, 3));
+            vortexGeo.setAttribute('color', new THREE.BufferAttribute(vortexColors, 3));
+
+            const vortexMat = new THREE.PointsMaterial({
+                size: 0.62,
+                map: starSpriteTex,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.95,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+            const vortexSystem = new THREE.Points(vortexGeo, vortexMat);
+            scene.add(vortexSystem);
+
+            // =========================================================================
+            // 8. ILUMINACIÓN ATMOSFÉRICA Y VOLUMÉTRICA
+            // =========================================================================
+            const hemiLight = new THREE.HemisphereLight(0x283c63, 0x16110d, 0.72);
+            scene.add(hemiLight);
+
+            // Luz de luna llena iluminando los relieves del Teocalli
+            const moonLight = new THREE.DirectionalLight(0x8ab4f8, 1.15);
+            moonLight.position.set(-24, 42, 26);
+            moonLight.castShadow = true;
+            moonLight.shadow.mapSize.width = 2048;
+            moonLight.shadow.mapSize.height = 2048;
+            moonLight.shadow.camera.near = 5;
+            moonLight.shadow.camera.far = 110;
+            const dCam = 28;
+            moonLight.shadow.camera.left = -dCam;
+            moonLight.shadow.camera.right = dCam;
+            moonLight.shadow.camera.top = dCam;
+            moonLight.shadow.camera.bottom = -dCam;
+            moonLight.shadow.bias = -0.0005;
+            scene.add(moonLight);
+
+            // Luz mística emanando directamente desde el Espejo de Obsidiana
+            const mirrorGlowLight = new THREE.PointLight(0x2dd4bf, 1.4, 22, 1.6);
+            mirrorGlowLight.position.set(0, sanctuaryY + 5.15, -1.5);
+            scene.add(mirrorGlowLight);
+
+            // =========================================================================
+            // 9. LÓGICA DE RELOJ EN VIVO Y TRANSICIÓN DE AÑO NUEVO 2027
+            // =========================================================================
+            function activateMidnightCeremony(active) {
+                if (active === isMidnightActive) return;
+                isMidnightActive = active;
+
+                if (active) {
+                    ceremonyBanner.classList.remove('opacity-0');
+                    ceremonyBanner.classList.add('opacity-100');
+                    statusPulse.classList.replace('bg-amber-400', 'bg-teal-400');
+                    statusDot.classList.replace('bg-amber-400', 'bg-teal-400');
+                    fireSurge = 1.0;
+                } else {
+                    ceremonyBanner.classList.remove('opacity-100');
+                    ceremonyBanner.classList.add('opacity-0');
+                    statusPulse.classList.replace('bg-teal-400', 'bg-amber-400');
+                    statusDot.classList.replace('bg-teal-400', 'bg-amber-400');
+                }
+            }
+
+            function updateCountdownClock() {
+                if (isSimulating) {
+                    daysWrapper.classList.add('hidden');
+                    daysColon.classList.add('hidden');
+                    uiHours.textContent = '00';
+                    uiMinutes.textContent = '00';
+                    uiSeconds.textContent = '00';
+                    uiMillis.textContent = '00';
+                    activateMidnightCeremony(true);
+                    return;
+                }
+
+                const now = Date.now();
+                const remaining = TARGET_TIMESTAMP - now;
+
+                if (remaining <= 0) {
+                    daysWrapper.classList.add('hidden');
+                    daysColon.classList.add('hidden');
+                    uiHours.textContent = '00';
+                    uiMinutes.textContent = '00';
+                    uiSeconds.textContent = '00';
+                    uiMillis.textContent = '00';
+                    clockSubtitle.textContent = '¡YANKUIK XIUITL 2027 • CICLO INICIADO!';
+                    activateMidnightCeremony(true);
+                    return;
+                }
+
+                activateMidnightCeremony(false);
+                clockSubtitle.textContent = 'Cuenta Regresiva • 1 de Enero 2027';
+
+                const totalSec = Math.floor(remaining / 1000);
+                const days = Math.floor(totalSec / 86400);
+                const hours = Math.floor((totalSec % 86400) / 3600);
+                const minutes = Math.floor((totalSec % 3600) / 60);
+                const seconds = totalSec % 60;
+                const millis = Math.floor((remaining % 1000) / 10);
+
+                if (days > 0) {
+                    daysWrapper.classList.remove('hidden');
+                    daysWrapper.classList.add('flex');
+                    daysColon.classList.remove('hidden');
+                    uiDays.textContent = String(days).padStart(2, '0');
+                } else {
+                    daysWrapper.classList.add('hidden');
+                    daysWrapper.classList.remove('flex');
+                    daysColon.classList.add('hidden');
+                }
+
+                uiHours.textContent = String(hours).padStart(2, '0');
+                uiMinutes.textContent = String(minutes).padStart(2, '0');
+                uiSeconds.textContent = String(seconds).padStart(2, '0');
+                uiMillis.textContent = String(millis).padStart(2, '0');
+            }
+
+            // =========================================================================
+            // 10. BUCLE DE ANIMACIÓN EN TIEMPO REAL
+            // =========================================================================
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                const dt = Math.min(clock.getDelta(), 0.05);
+                const elapsed = clock.getElapsedTime();
+
+                updateCountdownClock();
+
+                // Transición suave de intensidad ceremonial (0 -> 1)
+                const targetCeremony = isMidnightActive ? 1.0 : 0.0;
+                ceremonyIntensity += (targetCeremony - ceremonyIntensity) * (isMidnightActive ? 0.018 : 0.045);
+                fireSurge = Math.max(0, fireSurge - dt * 0.45);
+
+                const totalFlameBoost = ceremonyIntensity * 1.15 + fireSurge * 0.95;
+
+                // Actualizar uniforms de Shaders
+                skyDomeMat.uniforms.uTime.value = elapsed;
+                skyDomeMat.uniforms.uCeremony.value = ceremonyIntensity;
+
+                obsidianSmokeMat.uniforms.uTime.value = elapsed;
+                obsidianSmokeMat.uniforms.uCeremony.value = ceremonyIntensity;
+                obsidianSmokeMat.uniforms.uFireSurge.value = fireSurge;
+
+                beamMat.uniforms.uTime.value = elapsed;
+                beamMat.uniforms.uCeremony.value = ceremonyIntensity;
+
+                // Rotación sutil de la bóveda estelar y brillo de la constelación de Tezcatlipoca
+                starField.rotation.y = elapsed * 0.004;
+                constLineMat.opacity = 0.22 + 0.55 * ceremonyIntensity + Math.sin(elapsed * 2.2) * 0.06;
+                constLineMat.color.setHex(ceremonyIntensity > 0.4 ? 0xfbbf24 : 0x38bdf8);
+
+                // Manifestación etérea del Jaguar Nocturno (Tepeyóllotl) sobre el templo
+                jaguarMat.opacity = ceremonyIntensity * (0.78 + 0.18 * Math.sin(elapsed * 3.0));
+                jaguarGroup.position.y = sanctuaryY + 11.2 + Math.sin(elapsed * 1.4) * 0.45;
+                jaguarGroup.rotation.y = Math.sin(elapsed * 0.65) * 0.22;
+
+                // Actualizar luces parpadeantes de los braseros y luz del espejo
+                brazierLights.forEach((b, idx) => {
+                    const flicker = Math.sin(elapsed * 14 + b.phase) * 0.35 + Math.cos(elapsed * 23 + b.phase) * 0.2;
+                    b.light.intensity = (2.3 + flicker) * (1.0 + totalFlameBoost * 0.85);
+                    b.light.color.setHex(ceremonyIntensity > 0.5 && idx % 2 === 1 ? 0x2dd4bf : 0xff8c24);
+                });
+
+                mirrorGlowLight.intensity = 1.3 + ceremonyIntensity * 3.8 + fireSurge * 1.4 + Math.sin(elapsed * 4) * 0.25;
+                mirrorGlowLight.color.setHex(ceremonyIntensity > 0.45 ? 0xf59e0b : 0x2dd4bf);
+                bloomPass.strength = 0.75 + ceremonyIntensity * 0.38 + fireSurge * 0.22;
+
+                // Actualizar partículas de Fuego Ceremonial en los 4 braseros
+                const fPos = fireGeo.attributes.position.array;
+                const fCol = fireGeo.attributes.color.array;
+                for (let i = 0; i < totalFireParticles; i++) {
+                    const m = fireMeta[i];
+                    m.life += dt * m.speed * (1.0 + totalFlameBoost * 0.65);
+                    if (m.life >= 1.0) {
+                        m.life -= 1.0;
+                        m.angle = Math.random() * Math.PI * 2;
+                        m.radius = Math.random() * 0.62;
+                    }
+
+                    const h = m.life * (2.2 + totalFlameBoost * 2.1);
+                    const taper = 1.0 - m.life * 0.75;
+                    const swirl = m.angle + elapsed * 3.2 + m.life * 2.5;
+
+                    fPos[i * 3] = m.origin.x + Math.cos(swirl) * m.radius * taper;
+                    fPos[i * 3 + 1] = m.origin.y + 0.55 + h;
+                    fPos[i * 3 + 2] = m.origin.z + Math.sin(swirl) * m.radius * taper;
+
+                    // Gradiente térmico: núcleo blanco/dorado -> llama naranja -> punta turquesa en medianoche
+                    const c = new THREE.Color();
+                    if (m.life < 0.28) {
+                        c.setHex(0xfff3b0);
+                    } else if (m.life < 0.72) {
+                        c.setHex(ceremonyIntensity > 0.45 && i % 3 === 0 ? 0x2dd4bf : 0xff7b00);
+                    } else {
+                        c.setHex(ceremonyIntensity > 0.45 ? 0xfbbf24 : 0xc1121f);
+                    }
+                    const fade = Math.sin(m.life * Math.PI);
+                    fCol[i * 3] = c.r * fade;
+                    fCol[i * 3 + 1] = c.g * fade;
+                    fCol[i * 3 + 2] = c.b * fade;
+                }
+                fireGeo.attributes.position.needsUpdate = true;
+                fireGeo.attributes.color.needsUpdate = true;
+
+                // Actualizar partículas de Humo de Copal ascendente
+                const sPos = smokeGeo.attributes.position.array;
+                const sCol = smokeGeo.attributes.color.array;
+                for (let i = 0; i < totalSmokeParticles; i++) {
+                    const m = smokeMeta[i];
+                    m.life += dt * m.speed * (1.0 + fireSurge * 0.5);
+                    if (m.life >= 1.0) m.life -= 1.0;
+
+                    const rise = m.life * 9.5;
+                    const spread = 0.45 + m.life * 2.4;
+                    const ang = m.swirlOffset + elapsed * 0.85 + m.life * 3.0;
+
+                    sPos[i * 3] = m.origin.x + Math.cos(ang) * spread;
+                    sPos[i * 3 + 1] = m.origin.y + 1.8 + rise;
+                    sPos[i * 3 + 2] = m.origin.z + Math.sin(ang) * spread;
+
+                    // Iluminación cálida del humo por las llamas inferiores y turquesa en altura
+                    const glow = Math.max(0, 1.0 - m.life * 1.35);
+                    sCol[i * 3] = 0.35 + glow * 0.45;
+                    sCol[i * 3 + 1] = 0.42 + glow * 0.28 + ceremonyIntensity * 0.18;
+                    sCol[i * 3 + 2] = 0.52 + ceremonyIntensity * 0.25;
+                }
+                smokeGeo.attributes.position.needsUpdate = true;
+                smokeGeo.attributes.color.needsUpdate = true;
+
+                // Actualizar Vórtice de Chispas emergiendo del Espejo de Obsidiana
+                const vPos = vortexGeo.attributes.position.array;
+                const vCol = vortexGeo.attributes.color.array;
+                const mirrorCenter = new THREE.Vector3(0, sanctuaryY + 5.15, -2.65);
+
+                for (let i = 0; i < vortexCount; i++) {
+                    const m = vortexMeta[i];
+                    m.life += dt * m.speed * (0.4 + ceremonyIntensity * 1.1);
+                    if (m.life >= 1.0) {
+                        m.life -= 1.0;
+                        m.angle = Math.random() * Math.PI * 2;
+                    }
+
+                    const activeMask = ceremonyIntensity;
+                    if (activeMask <= 0.01) {
+                        vPos[i * 3] = 0;
+                        vPos[i * 3 + 1] = -50;
+                        vPos[i * 3 + 2] = 0;
+                        continue;
+                    }
+
+                    const spiralAngle = m.angle + m.life * 8.5 + elapsed * 1.8;
+                    const rad = (0.3 + m.life * 3.8 * m.spread) * activeMask;
+                    const heightRise = m.life * 21.0 * activeMask;
+                    const forwardSurge = Math.sin(m.life * Math.PI) * 2.2 * activeMask;
+
+                    vPos[i * 3] = mirrorCenter.x + Math.cos(spiralAngle) * rad;
+                    vPos[i * 3 + 1] = mirrorCenter.y + Math.sin(spiralAngle) * (rad * 0.45) + heightRise;
+                    vPos[i * 3 + 2] = mirrorCenter.z + Math.sin(spiralAngle) * rad + forwardSurge;
+
+                    const c = new THREE.Color(i % 2 === 0 ? 0xfbbf24 : 0x2dd4bf);
+                    const alpha = Math.sin(m.life * Math.PI) * activeMask;
+                    vCol[i * 3] = c.r * alpha;
+                    vCol[i * 3 + 1] = c.g * alpha;
+                    vCol[i * 3 + 2] = c.b * alpha;
+                }
+                vortexGeo.attributes.position.needsUpdate = true;
+                vortexGeo.attributes.color.needsUpdate = true;
+
+                // Interpolación suave de presets de cámara si hay transición activa
+                if (cameraTransition) {
+                    camera.position.lerp(cameraTransition.pos, 0.065);
+                    controls.target.lerp(cameraTransition.target, 0.065);
+                    if (
+                        camera.position.distanceTo(cameraTransition.pos) < 0.08 &&
+                        controls.target.distanceTo(cameraTransition.target) < 0.08
+                    ) {
+                        cameraTransition = null;
+                    }
+                }
+
+                controls.update();
+                composer.render();
+            }
+
+            // =========================================================================
+            // 11. EVENTOS DE INTERFAZ Y REDIMENSIONADO RESPONSIVO
+            // =========================================================================
+            btnSimulate.addEventListener('click', () => {
+                isSimulating = true;
+                btnSimulate.classList.add('hidden');
+                btnReset.classList.remove('hidden');
+                liveBadgeText.textContent = 'INVOCACIÓN • MEDIANOCHE DE TEZCATLIPOCA';
+                clockSubtitle.textContent = '¡FUEGO NUEVO • YANKUIK XIUITL 2027!';
+                cameraTransition = {
+                    pos: new THREE.Vector3(0, 15.8, 28.5),
+                    target: new THREE.Vector3(0, 15.2, -3.0)
+                };
+            });
+
+            btnReset.addEventListener('click', () => {
+                isSimulating = false;
+                btnReset.classList.add('hidden');
+                btnSimulate.classList.remove('hidden');
+                liveBadgeText.textContent = 'EN VIVO • TEOCALLI DE TEZCATLIPOCA';
+                cameraTransition = {
+                    pos: CAMERA_PRESETS.teocalli.pos.clone(),
+                    target: CAMERA_PRESETS.teocalli.target.clone()
+                };
+            });
+
+            btnStokeFire.addEventListener('click', () => {
+                fireSurge = 1.0;
+            });
+
+            camButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    camButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const preset = CAMERA_PRESETS[btn.dataset.cam];
+                    if (preset) {
+                        cameraTransition = {
+                            pos: preset.pos.clone(),
+                            target: preset.target.clone()
+                        };
+                    }
+                });
+            });
+
+            window.addEventListener('resize', () => {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+                composer.setSize(w, h);
+                bloomPass.setSize(w, h);
+            });
+
+            // Iniciar renderizado al cargar la página
+            window.onload = function () {
+                animate();
+            };
+        })();
+    </script>
+</body>
+</html>
